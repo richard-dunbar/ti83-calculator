@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TI-83 Calculator</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a1a2e;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+  }
+
+  .calculator {
+    background: linear-gradient(145deg, #2a2a3a, #1e1e2e);
+    border-radius: 24px;
+    padding: 20px;
+    width: 380px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05);
+    border: 2px solid #333;
+  }
+
+  .brand {
+    text-align: center;
+    color: #888;
+    font-size: 11px;
+    letter-spacing: 3px;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+  }
+
+  .model-name {
+    text-align: center;
+    color: #ccc;
+    font-size: 18px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+  }
+
+  /* LCD Screen */
+  .screen-bezel {
+    background: #6b7b6b;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 16px;
+    box-shadow: inset 0 2px 8px rgba(0,0,0,0.4);
+  }
+
+  .screen {
+    background: #9bab6b;
+    border-radius: 4px;
+    padding: 8px;
+    position: relative;
+    image-rendering: pixelated;
+  }
+
+  #lcd {
+    display: block;
+    width: 100%;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+
+  /* Second/Alpha function labels */
+  .key-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 4px;
+    justify-content: center;
+  }
+
+  .key-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 60px;
+  }
+
+  .key-cell.wide {
+    width: 80px;
+  }
+
+  .second-label {
+    color: #e8c840;
+    font-size: 8px;
+    height: 12px;
+    line-height: 12px;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .alpha-label {
+    color: #4a8;
+    font-size: 8px;
+    height: 12px;
+    line-height: 12px;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  /* Buttons */
+  button {
+    border: none;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: bold;
+    border-radius: 6px;
+    transition: all 0.08s;
+    width: 54px;
+    height: 32px;
+    position: relative;
+  }
+
+  button:active {
+    transform: scale(0.95);
+    filter: brightness(0.8);
+  }
+
+  button.wide {
+    width: 74px;
+  }
+
+  /* Button color classes */
+  .btn-dark {
+    background: linear-gradient(180deg, #3a3a4a, #2a2a3a);
+    color: #fff;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.1);
+  }
+
+  .btn-blue {
+    background: linear-gradient(180deg, #3a5a9a, #2a4a7a);
+    color: #fff;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.1);
+  }
+
+  .btn-gray {
+    background: linear-gradient(180deg, #8a8a9a, #6a6a7a);
+    color: #000;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.2);
+  }
+
+  .btn-white {
+    background: linear-gradient(180deg, #e8e8ee, #c8c8d0);
+    color: #000;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.5);
+  }
+
+  .btn-yellow {
+    background: linear-gradient(180deg, #e8c840, #c8a830);
+    color: #000;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.3);
+  }
+
+  .btn-green {
+    background: linear-gradient(180deg, #4a9a5a, #3a7a4a);
+    color: #fff;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1);
+  }
+
+  /* Arrow key cluster */
+  .arrow-cluster {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 8px 0;
+  }
+
+  .arrow-row {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+
+  .arrow-btn {
+    width: 40px;
+    height: 28px;
+    font-size: 16px;
+    border-radius: 4px;
+  }
+
+  .arrow-spacer {
+    width: 40px;
+    height: 28px;
+  }
+
+  /* Separator */
+  .separator {
+    height: 1px;
+    background: rgba(255,255,255,0.05);
+    margin: 8px 0;
+  }
+
+  /* Status bar indicators */
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 4px;
+    margin-bottom: 2px;
+  }
+
+  .status-indicator {
+    font-size: 7px;
+    color: #6b7b5b;
+    font-weight: bold;
+  }
+
+  .status-indicator.active {
+    color: #3b4b2b;
+  }
+</style>
+</head>
+<body>
+
+<div class="calculator">
+  <div class="brand">Texas Instruments</div>
+  <div class="model-name">TI-83</div>
+
+  <div class="screen-bezel">
+    <div class="screen">
+      <div class="status-bar">
+        <span class="status-indicator" id="stat-2nd">2ND</span>
+        <span class="status-indicator" id="stat-alpha">ALPHA</span>
+        <span class="status-indicator" id="stat-rad">RAD</span>
+        <span class="status-indicator" id="stat-busy">BUSY</span>
+      </div>
+      <canvas id="lcd" width="384" height="256"></canvas>
+    </div>
+  </div>
+
+  <!-- Row 1: Y=, WINDOW, ZOOM, TRACE, GRAPH -->
+  <div class="key-row">
+    <div class="key-cell"><span class="second-label">STAT PLOT</span><span class="alpha-label">&nbsp;</span>
+      <button class="btn-dark" onclick="pressKey('Y=')">Y=</button></div>
+    <div class="key-cell"><span class="second-label">TBLSET</span><span class="alpha-label">&nbsp;</span>
+      <button class="btn-dark" onclick="pressKey('WINDOW')">WINDOW</button></div>
+    <div class="key-cell"><span class="second-label">FORMAT</span><span class="alpha-label">&nbsp;</span>
+      <button class="btn-dark" onclick="pressKey('ZOOM')">ZOOM</button></div>
+    <div class="key-cell"><span class="second-label">CALC</span><span class="alpha-label">&nbsp;</span>
+      <button class="btn-dark" onclick="pressKey('TRACE')">TRACE</button></div>
+    <div class="key-cell"><span class="second-label">TABLE</span><span class="alpha-label">&nbsp;</span>
+      <button class="btn-dark" onclick="pressKey('GRAPH')">GRAPH</button></div>
+  </div>
+
+  <!-- Row 2: 2ND, MODE, DEL, ALPHA, X,T,θ,n -->
+  <div class="key-row">
+    <div class="key-cell"><span class="second-label">&nbsp;</span><span class="alpha-label">&nbsp;</span>
+      <button class="btn-yellow" onclick="pressKey('2ND')">2nd</button></div>
+    <div class="key-cell"><span class="second-label">QUIT</span><span class="alpha-label">&nbsp;</span>
+      <button class="btn-dark" onclick="pressKey('MODE')">MODE</button></div>
+    <div class="key-cell"><span class="second-label">INS</span><span class="alpha-label">&nbsp;</span>
+      <button class="btn-dark" onclick="pressKey('DEL')">DEL</button></div>
+    <div class="key-cell"><span class="second-label">&nbsp;</span><span class="alpha-label">&nbsp;</span>
+      <button class="btn-green" onclick="pressKey('ALPHA')">ALPHA</button></div>
+    <div class="key-cell"><span class="second-label">LINK</span><span class="alpha-label">&nbsp;</span>
+      <button class="btn-dark" onclick="pressKey('X')">X,T,θ,n</button></div>
+  </div>
+
+  <!-- Arrow keys -->
+  <div class="arrow-cluster">
+    <div class="arrow-row">
+      <div class="arrow-spacer"></div>
+      <button class="btn-dark arrow-btn" onclick="pressKey('UP')">▲</button>
+      <div class="arrow-spacer"></div>
+    </div>
+    <div class="arrow-row">
+      <button class="btn-dark arrow-btn" onclick="pressKey('LEFT')">◄</button>
+      <button class="btn-dark arrow-btn" onclick="pressKey('OK')"></button>
+      <button class="btn-dark arrow-btn" onclick="pressKey('RIGHT')">►</button>
+    </div>
+    <div class="arrow-row">
+      <div class="arrow-spacer"></div>
+      <button class="btn-dark arrow-btn" onclick="pressKey('DOWN')">▼</button>
+      <div class="arrow-spacer"></div>
+    </div>
+  </div>
+
+  <div class="separator"></div>
+
+  <!-- Row: MATH, APPS, PRGM, VARS, CLEAR -->
+  <div class="key-row">
+    <div class="key-cell"><span class="second-label">TEST</span><span class="alpha-label">A</span>
+      <button class="btn-dark" onclick="pressKey('MATH')">MATH</button></div>
+    <div class="key-cell"><span class="second-label">ANGLE</span><span class="alpha-label">B</span>
+      <button class="btn-dark" onclick="pressKey('APPS')">APPS</button></div>
+    <div class="key-cell"><span class="second-label">DRAW</span><span class="alpha-label">C</span>
+      <button class="btn-dark" onclick="pressKey('PRGM')">PRGM</button></div>
+    <div class="key-cell"><span class="second-label">DISTR</span><span class="alpha-label">&nbsp;</span>
+      <button class="btn-dark" onclick="pressKey('VARS')">VARS</button></div>
+    <div class="key-cell"><span class="second-label">&nbsp;</span><span class="alpha-label">&nbsp;</span>
+      <button class="btn-dark" onclick="pressKey('CLEAR')">CLEAR</button></div>
+  </div>
+
+  <!-- Row: x⁻¹, SIN, COS, TAN, ^ -->
+  <div class="key-row">
+    <div class="key-cell"><span class="second-label">MATRIX</span><span class="alpha-label">D</span>
+      <button class="btn-dark" onclick="pressKey('INV')">x⁻¹</button></div>
+    <div class="key-cell"><span class="second-label">SIN⁻¹</span><span class="alpha-label">E</span>
+      <button class="btn-dark" onclick="pressKey('SIN')">SIN</button></div>
+    <div class="key-cell"><span class="second-label">COS⁻¹</span><span class="alpha-label">F</span>
+      <button class="btn-dark" onclick="pressKey('COS')">COS</button></div>
+    <div class="key-cell"><span class="second-label">TAN⁻¹</span><span class="alpha-label">G</span>
+      <button class="btn-dark" onclick="pressKey('TAN')">TAN</button></div>
+    <div class="key-cell"><span class="second-label">π</span><span class="alpha-label">H</span>
+      <button class="btn-dark" onclick="pressKey('^')">^</button></div>
+  </div>
+
+  <!-- Row: x², ,, (, ), ÷ -->
+  <div class="key-row">
+    <div class="key-cell"><span class="second-label">√</span><span class="alpha-label">I</span>
+      <button class="btn-dark" onclick="pressKey('SQ')">x²</button></div>
+    <div class="key-cell"><span class="second-label">EE</span><span class="alpha-label">J</span>
+      <button class="btn-dark" onclick="pressKey(',')"> , </button></div>
+    <div class="key-cell"><span class="second-label">{</span><span class="alpha-label">K</span>
+      <button class="btn-dark" onclick="pressKey('(')">(</button></div>
+    <div class="key-cell"><span class="second-label">}</span><span class="alpha-label">L</span>
+      <button class="btn-dark" onclick="pressKey(')')">)</button></div>
+    <div class="key-cell"><span class="second-label">&nbsp;</span><span class="alpha-label">M</span>
+      <button class="btn-blue" onclick="pressKey('/')">÷</button></div>
+  </div>
+
+  <!-- Row: LOG, 7, 8, 9, × -->
+  <div class="key-row">
+    <div class="key-cell"><span class="second-label">10ˣ</span><span class="alpha-label">N</span>
+      <button class="btn-dark" onclick="pressKey('LOG')">LOG</button></div>
+    <div class="key-cell"><span class="second-label">u</span><span class="alpha-label">O</span>
+      <button class="btn-gray" onclick="pressKey('7')">7</button></div>
+    <div class="key-cell"><span class="second-label">v</span><span class="alpha-label">P</span>
+      <button class="btn-gray" onclick="pressKey('8')">8</button></div>
+    <div class="key-cell"><span class="second-label">w</span><span class="alpha-label">Q</span>
+      <button class="btn-gray" onclick="pressKey('9')">9</button></div>
+    <div class="key-cell"><span class="second-label">[</span><span class="alpha-label">R</span>
+      <button class="btn-blue" onclick="pressKey('*')">×</button></div>
+  </div>
+
+  <!-- Row: LN, 4, 5, 6, - -->
+  <div class="key-row">
+    <div class="key-cell"><span class="second-label">eˣ</span><span class="alpha-label">S</span>
+      <button class="btn-dark" onclick="pressKey('LN')">LN</button></div>
+    <div class="key-cell"><span class="second-label">L4</span><span class="alpha-label">T</span>
+      <button class="btn-gray" onclick="pressKey('4')">4</button></div>
+    <div class="key-cell"><span class="second-label">L5</span><span class="alpha-label">U</span>
+      <button class="btn-gray" onclick="pressKey('5')">5</button></div>
+    <div class="key-cell"><span class="second-label">L6</span><span class="alpha-label">V</span>
+      <button class="btn-gray" onclick="pressKey('6')">6</button></div>
+    <div class="key-cell"><span class="second-label">]</span><span class="alpha-label">W</span>
+      <button class="btn-blue" onclick="pressKey('-')">−</button></div>
+  </div>
+
+  <!-- Row: STO>, 1, 2, 3, + -->
+  <div class="key-row">
+    <div class="key-cell"><span class="second-label">RCL</span><span class="alpha-label">X</span>
+      <button class="btn-dark" onclick="pressKey('STO')">STO►</button></div>
+    <div class="key-cell"><span class="second-label">L1</span><span class="alpha-label">Y</span>
+      <button class="btn-gray" onclick="pressKey('1')">1</button></div>
+    <div class="key-cell"><span class="second-label">L2</span><span class="alpha-label">Z</span>
+      <button class="btn-gray" onclick="pressKey('2')">2</button></div>
+    <div class="key-cell"><span class="second-label">L3</span><span class="alpha-label">θ</span>
+      <button class="btn-gray" onclick="pressKey('3')">3</button></div>
+    <div class="key-cell"><span class="second-label">MEM</span><span class="alpha-label">"</span>
+      <button class="btn-blue" onclick="pressKey('+')">+</button></div>
+  </div>
+
+  <!-- Row: ON, 0, ., (-), ENTER -->
+  <div class="key-row">
+    <div class="key-cell"><span class="second-label">OFF</span><span class="alpha-label">&nbsp;</span>
+      <button class="btn-dark" onclick="pressKey('ON')">ON</button></div>
+    <div class="key-cell"><span class="second-label">CATALOG</span><span class="alpha-label">SPACE</span>
+      <button class="btn-gray" onclick="pressKey('0')">0</button></div>
+    <div class="key-cell"><span class="second-label">i</span><span class="alpha-label">:</span>
+      <button class="btn-gray" onclick="pressKey('.')">.</button></div>
+    <div class="key-cell"><span class="second-label">ANS</span><span class="alpha-label">?</span>
+      <button class="btn-gray" onclick="pressKey('NEG')">(−)</button></div>
+    <div class="key-cell"><span class="second-label">ENTRY</span><span class="alpha-label">SOLVE</span>
+      <button class="btn-blue" onclick="pressKey('ENTER')">ENTER</button></div>
+  </div>
+</div>
+
+<script>
+// ========== LCD RENDERING ==========
+const canvas = document.getElementById('lcd');
+const ctx = canvas.getContext('2d');
+
+// TI-83: 96x64 pixel display, scaled up to 384x256 (4x)
+const COLS = 96;
+const ROWS = 64;
+const SCALE = 4;
+const CHAR_W = 6;
+const CHAR_H = 8;
+const TEXT_COLS = 16; // 96/6
+const TEXT_ROWS = 8;  // 64/8
+
+// Pixel buffer (96x64)
+const pixels = new Uint8Array(COLS * ROWS);
+
+// Colors
+const BG_COLOR = '#9bab6b';
+const FG_COLOR = '#2b3b1b';
+
+// 5x7 font data (covers ASCII 32-127), each char is 5 bytes (columns), bits are rows
+const FONT = {};
+
+// Programmatic 5x7 font — each character defined as 5 column bytes
+function defineFont() {
+  const f = {
+    32: [0x00,0x00,0x00,0x00,0x00], // space
+    33: [0x00,0x00,0x5F,0x00,0x00], // !
+    34: [0x00,0x07,0x00,0x07,0x00], // "
+    35: [0x14,0x7F,0x14,0x7F,0x14], // #
+    36: [0x24,0x2A,0x7F,0x2A,0x12], // $
+    37: [0x23,0x13,0x08,0x64,0x62], // %
+    38: [0x36,0x49,0x55,0x22,0x50], // &
+    39: [0x00,0x05,0x03,0x00,0x00], // '
+    40: [0x00,0x1C,0x22,0x41,0x00], // (
+    41: [0x00,0x41,0x22,0x1C,0x00], // )
+    42: [0x08,0x2A,0x1C,0x2A,0x08], // *
+    43: [0x08,0x08,0x3E,0x08,0x08], // +
+    44: [0x00,0x50,0x30,0x00,0x00], // ,
+    45: [0x08,0x08,0x08,0x08,0x08], // -
+    46: [0x00,0x60,0x60,0x00,0x00], // .
+    47: [0x20,0x10,0x08,0x04,0x02], // /
+    48: [0x3E,0x51,0x49,0x45,0x3E], // 0
+    49: [0x00,0x42,0x7F,0x40,0x00], // 1
+    50: [0x42,0x61,0x51,0x49,0x46], // 2
+    51: [0x21,0x41,0x45,0x4B,0x31], // 3
+    52: [0x18,0x14,0x12,0x7F,0x10], // 4
+    53: [0x27,0x45,0x45,0x45,0x39], // 5
+    54: [0x3C,0x4A,0x49,0x49,0x30], // 6
+    55: [0x01,0x71,0x09,0x05,0x03], // 7
+    56: [0x36,0x49,0x49,0x49,0x36], // 8
+    57: [0x06,0x49,0x49,0x29,0x1E], // 9
+    58: [0x00,0x36,0x36,0x00,0x00], // :
+    59: [0x00,0x56,0x36,0x00,0x00], // ;
+    60: [0x00,0x08,0x14,0x22,0x41], // <
+    61: [0x14,0x14,0x14,0x14,0x14], // =
+    62: [0x41,0x22,0x14,0x08,0x00], // >
+    63: [0x02,0x01,0x51,0x09,0x06], // ?
+    64: [0x32,0x49,0x79,0x41,0x3E], // @
+    65: [0x7E,0x11,0x11,0x11,0x7E], // A
+    66: [0x7F,0x49,0x49,0x49,0x36], // B
+    67: [0x3E,0x41,0x41,0x41,0x22], // C
+    68: [0x7F,0x41,0x41,0x22,0x1C], // D
+    69: [0x7F,0x49,0x49,0x49,0x41], // E
+    70: [0x7F,0x09,0x09,0x01,0x01], // F
+    71: [0x3E,0x41,0x41,0x51,0x32], // G
+    72: [0x7F,0x08,0x08,0x08,0x7F], // H
+    73: [0x00,0x41,0x7F,0x41,0x00], // I
+    74: [0x20,0x40,0x41,0x3F,0x01], // J
+    75: [0x7F,0x08,0x14,0x22,0x41], // K
+    76: [0x7F,0x40,0x40,0x40,0x40], // L
+    77: [0x7F,0x02,0x04,0x02,0x7F], // M
+    78: [0x7F,0x04,0x08,0x10,0x7F], // N
+    79: [0x3E,0x41,0x41,0x41,0x3E], // O
+    80: [0x7F,0x09,0x09,0x09,0x06], // P
+    81: [0x3E,0x41,0x51,0x21,0x5E], // Q
+    82: [0x7F,0x09,0x19,0x29,0x46], // R
+    83: [0x46,0x49,0x49,0x49,0x31], // S
+    84: [0x01,0x01,0x7F,0x01,0x01], // T
+    85: [0x3F,0x40,0x40,0x40,0x3F], // U
+    86: [0x1F,0x20,0x40,0x20,0x1F], // V
+    87: [0x7F,0x20,0x18,0x20,0x7F], // W
+    88: [0x63,0x14,0x08,0x14,0x63], // X
+    89: [0x03,0x04,0x78,0x04,0x03], // Y
+    90: [0x61,0x51,0x49,0x45,0x43], // Z
+    91: [0x00,0x00,0x7F,0x41,0x41], // [
+    92: [0x02,0x04,0x08,0x10,0x20], // backslash
+    93: [0x41,0x41,0x7F,0x00,0x00], // ]
+    94: [0x04,0x02,0x01,0x02,0x04], // ^
+    95: [0x40,0x40,0x40,0x40,0x40], // _
+    // Special TI chars
+    178: [0x00,0x03,0x05,0x03,0x00], // ² (superscript 2) - small
+    8315: [0x00,0x07,0x02,0x07,0x00], // ⁻¹ placeholder
+    960: [0x09,0x05,0x05,0x03,0x00], // π
+    8730: [0x20,0x40,0x3F,0x01,0x01], // √
+  };
+  return f;
+}
+
+const fontData = defineFont();
+
+// ========== CALCULATOR STATE ==========
+let displayLines = []; // Array of {text, row, align}
+let inputBuffer = '';
+let history = []; // Array of {expr, result} shown on screen
+let cursorVisible = true;
+let cursorTimer = null;
+let secondMode = false;
+let alphaMode = false;
+let ans = 0;
+
+// Graph state
+let graphMode = false;
+let yEquations = ['', '', '', '', '', '', ''];
+let windowSettings = { xmin: -10, xmax: 10, ymin: -10, ymax: 10, xscl: 1, yscl: 1 };
+
+// ========== PIXEL DRAWING ==========
+function clearPixels() {
+  pixels.fill(0);
+}
+
+function setPixel(x, y, on) {
+  if (x >= 0 && x < COLS && y >= 0 && y < ROWS) {
+    pixels[y * COLS + x] = on ? 1 : 0;
+  }
+}
+
+function drawChar(ch, cx, cy) {
+  const code = ch.charCodeAt(0);
+  const glyph = fontData[code];
+  if (!glyph) return;
+  for (let col = 0; col < 5; col++) {
+    for (let row = 0; row < 7; row++) {
+      if (glyph[col] & (1 << row)) {
+        setPixel(cx + col, cy + row, true);
+      }
+    }
+  }
+}
+
+function drawString(str, x, y) {
+  for (let i = 0; i < str.length; i++) {
+    drawChar(str[i], x + i * CHAR_W, y);
+  }
+}
+
+function drawStringRight(str, y) {
+  const x = COLS - str.length * CHAR_W;
+  drawString(str, x, y);
+}
+
+function renderPixelsToCanvas() {
+  const imageData = ctx.createImageData(COLS * SCALE, ROWS * SCALE);
+  const bgR = 0x9b, bgG = 0xab, bgB = 0x6b;
+  const fgR = 0x2b, fgG = 0x3b, fgB = 0x1b;
+
+  for (let y = 0; y < ROWS; y++) {
+    for (let x = 0; x < COLS; x++) {
+      const on = pixels[y * COLS + x];
+      const r = on ? fgR : bgR;
+      const g = on ? fgG : bgG;
+      const b = on ? fgB : bgB;
+      for (let sy = 0; sy < SCALE; sy++) {
+        for (let sx = 0; sx < SCALE; sx++) {
+          const idx = ((y * SCALE + sy) * COLS * SCALE + (x * SCALE + sx)) * 4;
+          imageData.data[idx] = r;
+          imageData.data[idx + 1] = g;
+          imageData.data[idx + 2] = b;
+          imageData.data[idx + 3] = 255;
+        }
+      }
+    }
+  }
+  ctx.putImageData(imageData, 0, 0);
+}
+
+// ========== DISPLAY MANAGEMENT ==========
+function redraw() {
+  clearPixels();
+
+  if (graphMode) {
+    drawGraph();
+    renderPixelsToCanvas();
+    return;
+  }
+
+  // Draw history and current input in home screen style
+  // TI-83 has 8 text rows (0-7), expressions left-aligned, results right-aligned
+  let row = 0;
+  const maxVisible = 7; // Leave last row for input
+  const startIdx = Math.max(0, history.length - maxVisible);
+
+  for (let i = startIdx; i < history.length && row < maxVisible; i++) {
+    const entry = history[i];
+    // Expression on left
+    const exprStr = entry.expr.substring(0, TEXT_COLS);
+    drawString(exprStr, 0, row * CHAR_H);
+    row++;
+    if (row >= maxVisible) break;
+    // Result on right
+    const resStr = entry.result.substring(0, TEXT_COLS);
+    drawStringRight(resStr, row * CHAR_H);
+    row++;
+  }
+
+  // Current input line
+  const inputRow = Math.min(row, TEXT_ROWS - 1);
+  const displayInput = inputBuffer.substring(0, TEXT_COLS);
+  drawString(displayInput, 0, inputRow * CHAR_H);
+
+  // Blinking cursor
+  if (cursorVisible) {
+    const cursorX = displayInput.length * CHAR_W;
+    const cursorY = inputRow * CHAR_H;
+    for (let cy = 0; cy < 7; cy++) {
+      for (let cx = 0; cx < 5; cx++) {
+        setPixel(cursorX + cx, cursorY + cy, true);
+      }
+    }
+  }
+
+  renderPixelsToCanvas();
+}
+
+// ========== EXPRESSION EVALUATOR ==========
+function tokenize(expr) {
+  const tokens = [];
+  let i = 0;
+  while (i < expr.length) {
+    const ch = expr[i];
+    if (ch === ' ') { i++; continue; }
+
+    // Numbers
+    if ((ch >= '0' && ch <= '9') || ch === '.') {
+      let num = '';
+      while (i < expr.length && ((expr[i] >= '0' && expr[i] <= '9') || expr[i] === '.')) {
+        num += expr[i]; i++;
+      }
+      // Handle implicit multiplication: number followed by ( or function
+      tokens.push({ type: 'num', value: parseFloat(num) });
+      continue;
+    }
+
+    // Negative sign at start or after operator/open paren
+    if (ch === '\u2212' || (ch === '-' && (tokens.length === 0 || tokens[tokens.length-1].type === 'op' || tokens[tokens.length-1].type === 'lparen' || tokens[tokens.length-1].type === 'func'))) {
+      // Check if it's truly a negative sign (unary minus)
+      if (ch === '\u2212' || tokens.length === 0 || tokens[tokens.length-1].type === 'op' || tokens[tokens.length-1].type === 'lparen') {
+        i++;
+        // Collect the number
+        if (i < expr.length && ((expr[i] >= '0' && expr[i] <= '9') || expr[i] === '.')) {
+          let num = '-';
+          while (i < expr.length && ((expr[i] >= '0' && expr[i] <= '9') || expr[i] === '.')) {
+            num += expr[i]; i++;
+          }
+          tokens.push({ type: 'num', value: parseFloat(num) });
+        } else {
+          // Unary minus applied to expression: push -1 *
+          tokens.push({ type: 'num', value: -1 });
+          tokens.push({ type: 'op', value: '*' });
+        }
+        continue;
+      }
+    }
+
+    // Operators
+    if ('+-*/^'.includes(ch)) {
+      tokens.push({ type: 'op', value: ch });
+      i++; continue;
+    }
+
+    if (ch === '(') { tokens.push({ type: 'lparen' }); i++; continue; }
+    if (ch === ')') { tokens.push({ type: 'rparen' }); i++; continue; }
+
+    // Functions
+    const funcs = ['SIN','COS','TAN','ASIN','ACOS','ATAN','LOG','LN','SQRT','ABS','INT'];
+    let matched = false;
+    for (const fn of funcs) {
+      if (expr.substring(i, i + fn.length + 1) === fn + '(') {
+        tokens.push({ type: 'func', value: fn });
+        i += fn.length;
+        matched = true;
+        break;
+      }
+    }
+    if (matched) continue;
+
+    // Ans
+    if (expr.substring(i, i + 3) === 'Ans') {
+      tokens.push({ type: 'num', value: ans });
+      i += 3; continue;
+    }
+
+    // PI
+    if (expr[i] === 'π' || expr.substring(i, i + 2) === 'PI') {
+      tokens.push({ type: 'num', value: Math.PI });
+      i += (expr[i] === 'π' ? 1 : 2);
+      continue;
+    }
+
+    // e (Euler's number)
+    if (expr[i] === 'e' && (i + 1 >= expr.length || !((expr[i+1] >= 'a' && expr[i+1] <= 'z') || (expr[i+1] >= 'A' && expr[i+1] <= 'Z')))) {
+      tokens.push({ type: 'num', value: Math.E });
+      i++; continue;
+    }
+
+    // X variable (for graphing)
+    if (expr[i] === 'X') {
+      tokens.push({ type: 'var', value: 'X' });
+      i++; continue;
+    }
+
+    // Unknown char - skip
+    i++;
+  }
+  return tokens;
+}
+
+function precedence(op) {
+  if (op === '+' || op === '-') return 1;
+  if (op === '*' || op === '/') return 2;
+  if (op === '^') return 3;
+  return 0;
+}
+
+function applyOp(op, b, a) {
+  switch (op) {
+    case '+': return a + b;
+    case '-': return a - b;
+    case '*': return a * b;
+    case '/': return b === 0 ? NaN : a / b;
+    case '^': return Math.pow(a, b);
+  }
+}
+
+function applyFunc(fn, val) {
+  switch (fn) {
+    case 'SIN': return Math.sin(val);
+    case 'COS': return Math.cos(val);
+    case 'TAN': return Math.tan(val);
+    case 'ASIN': return Math.asin(val);
+    case 'ACOS': return Math.acos(val);
+    case 'ATAN': return Math.atan(val);
+    case 'LOG': return Math.log10(val);
+    case 'LN': return Math.log(val);
+    case 'SQRT': return Math.sqrt(val);
+    case 'ABS': return Math.abs(val);
+    case 'INT': return Math.floor(val);
+    default: return val;
+  }
+}
+
+function evaluate(expr, xVal) {
+  const tokens = tokenize(expr);
+  const values = [];
+  const ops = [];
+
+  // Replace X variable with xVal if provided
+  for (let i = 0; i < tokens.length; i++) {
+    if (tokens[i].type === 'var' && tokens[i].value === 'X' && xVal !== undefined) {
+      tokens[i] = { type: 'num', value: xVal };
+    }
+  }
+
+  // Add implicit multiplication: num( , )(, num-func, )num, etc.
+  const processed = [];
+  for (let i = 0; i < tokens.length; i++) {
+    if (i > 0) {
+      const prev = processed[processed.length - 1];
+      const curr = tokens[i];
+      const needsMul = (
+        (prev.type === 'num' && (curr.type === 'func' || curr.type === 'lparen' || curr.type === 'num')) ||
+        (prev.type === 'rparen' && (curr.type === 'num' || curr.type === 'func' || curr.type === 'lparen'))
+      );
+      if (needsMul) {
+        processed.push({ type: 'op', value: '*' });
+      }
+    }
+    processed.push(tokens[i]);
+  }
+
+  const process = () => {
+    const op = ops.pop();
+    if (op.type === 'func') {
+      const v = values.pop();
+      values.push(applyFunc(op.value, v));
+    } else {
+      const b = values.pop();
+      const a = values.pop();
+      values.push(applyOp(op.value, b, a));
+    }
+  };
+
+  for (const token of processed) {
+    if (token.type === 'num') {
+      values.push(token.value);
+    } else if (token.type === 'func') {
+      ops.push(token);
+    } else if (token.type === 'op') {
+      while (ops.length > 0 && ops[ops.length - 1].type !== 'lparen' &&
+             ((ops[ops.length - 1].type === 'func') ||
+              (ops[ops.length - 1].type === 'op' && (
+                precedence(ops[ops.length - 1].value) > precedence(token.value) ||
+                (precedence(ops[ops.length - 1].value) === precedence(token.value) && token.value !== '^')
+              )))) {
+        process();
+      }
+      ops.push(token);
+    } else if (token.type === 'lparen') {
+      ops.push(token);
+    } else if (token.type === 'rparen') {
+      while (ops.length > 0 && ops[ops.length - 1].type !== 'lparen') {
+        process();
+      }
+      if (ops.length > 0) ops.pop(); // Remove lparen
+      if (ops.length > 0 && ops[ops.length - 1].type === 'func') {
+        process();
+      }
+    }
+  }
+
+  while (ops.length > 0) {
+    process();
+  }
+
+  return values.length > 0 ? values[0] : NaN;
+}
+
+function formatResult(num) {
+  if (isNaN(num)) return 'ERR:DOMAIN';
+  if (!isFinite(num)) return 'ERR:OVERFLOW';
+  // TI-83 shows up to 10 digits
+  if (Number.isInteger(num) && Math.abs(num) < 1e10) return num.toString();
+  const str = num.toPrecision(10);
+  // Remove trailing zeros
+  if (str.includes('.')) {
+    return parseFloat(str).toString();
+  }
+  return str;
+}
+
+// ========== GRAPHING ==========
+function drawGraph() {
+  clearPixels();
+
+  const { xmin, xmax, ymin, ymax } = windowSettings;
+
+  // Draw axes
+  const xAxisRow = Math.round((ymax / (ymax - ymin)) * ROWS);
+  const yAxisCol = Math.round((-xmin / (xmax - xmin)) * COLS);
+
+  // X axis
+  if (xAxisRow >= 0 && xAxisRow < ROWS) {
+    for (let x = 0; x < COLS; x++) setPixel(x, xAxisRow, true);
+    // Tick marks
+    for (let tx = Math.ceil(xmin / windowSettings.xscl) * windowSettings.xscl; tx <= xmax; tx += windowSettings.xscl) {
+      const px = Math.round(((tx - xmin) / (xmax - xmin)) * COLS);
+      if (px >= 0 && px < COLS) {
+        setPixel(px, Math.max(0, xAxisRow - 1), true);
+        setPixel(px, Math.min(ROWS - 1, xAxisRow + 1), true);
+      }
+    }
+  }
+
+  // Y axis
+  if (yAxisCol >= 0 && yAxisCol < COLS) {
+    for (let y = 0; y < ROWS; y++) setPixel(yAxisCol, y, true);
+    for (let ty = Math.ceil(ymin / windowSettings.yscl) * windowSettings.yscl; ty <= ymax; ty += windowSettings.yscl) {
+      const py = Math.round(((ymax - ty) / (ymax - ymin)) * ROWS);
+      if (py >= 0 && py < ROWS) {
+        setPixel(Math.max(0, yAxisCol - 1), py, true);
+        setPixel(Math.min(COLS - 1, yAxisCol + 1), py, true);
+      }
+    }
+  }
+
+  // Plot equations
+  for (const eq of yEquations) {
+    if (!eq) continue;
+    let prevPy = null;
+    for (let px = 0; px < COLS; px++) {
+      const xVal = xmin + (px / COLS) * (xmax - xmin);
+      try {
+        const yVal = evaluate(eq, xVal);
+        const py = Math.round(((ymax - yVal) / (ymax - ymin)) * ROWS);
+
+        if (py >= 0 && py < ROWS) {
+          setPixel(px, py, true);
+          // Connect dots vertically if gap is small
+          if (prevPy !== null && Math.abs(py - prevPy) <= 8) {
+            const step = py > prevPy ? 1 : -1;
+            for (let y = prevPy; y !== py; y += step) {
+              if (y >= 0 && y < ROWS) setPixel(px, y, true);
+            }
+          }
+        }
+        prevPy = (py >= -ROWS && py < 2 * ROWS) ? py : null;
+      } catch (e) {
+        prevPy = null;
+      }
+    }
+  }
+}
+
+// ========== Y= EDITOR ==========
+let yEditMode = false;
+let yEditIndex = 0;
+
+function showYEditor() {
+  yEditMode = true;
+  yEditIndex = 0;
+  graphMode = false;
+  redrawYEditor();
+}
+
+function redrawYEditor() {
+  clearPixels();
+  for (let i = 0; i < 7 && i < TEXT_ROWS; i++) {
+    const label = 'Y' + (i + 1) + '=';
+    drawString(label, 0, i * CHAR_H);
+    const eq = yEquations[i] || '';
+    drawString(eq, label.length * CHAR_W, i * CHAR_H);
+
+    if (i === yEditIndex && cursorVisible) {
+      const cursorX = (label.length + eq.length) * CHAR_W;
+      for (let cy = 0; cy < 7; cy++) {
+        for (let cx = 0; cx < 5; cx++) {
+          setPixel(cursorX + cx, i * CHAR_H + cy, true);
+        }
+      }
+    }
+  }
+  renderPixelsToCanvas();
+}
+
+// ========== KEY HANDLER ==========
+function pressKey(key) {
+  // Handle 2nd mode
+  if (key === '2ND') {
+    secondMode = !secondMode;
+    document.getElementById('stat-2nd').classList.toggle('active', secondMode);
+    return;
+  }
+
+  if (key === 'ALPHA') {
+    alphaMode = !alphaMode;
+    document.getElementById('stat-alpha').classList.toggle('active', alphaMode);
+    return;
+  }
+
+  // Handle 2nd functions
+  if (secondMode) {
+    secondMode = false;
+    document.getElementById('stat-2nd').classList.remove('active');
+
+    switch (key) {
+      case 'SIN': key = 'ASIN'; break;
+      case 'COS': key = 'ACOS'; break;
+      case 'TAN': key = 'ATAN'; break;
+      case 'SQ': key = 'SQRT'; break;
+      case '^': inputBuffer += 'π'; redraw(); return;
+      case 'NEG': inputBuffer += 'Ans'; redraw(); return;
+      case 'ENTER':
+        // ENTRY - recall last expression
+        if (history.length > 0) {
+          inputBuffer = history[history.length - 1].expr;
+        }
+        redraw(); return;
+      case 'LOG': // 10^x
+        inputBuffer += '10^(';
+        redraw(); return;
+      case 'LN': // e^x
+        inputBuffer += 'e^(';
+        redraw(); return;
+      case 'MODE': // QUIT
+        yEditMode = false;
+        graphMode = false;
+        redraw(); return;
+      case 'Y=': // STAT PLOT - just go back to home
+        yEditMode = false;
+        graphMode = false;
+        redraw(); return;
+      case 'WINDOW': // TBLSET
+        return;
+      case 'GRAPH': // TABLE
+        return;
+    }
+  }
+
+  // Y= Editor mode
+  if (yEditMode) {
+    if (key === 'ENTER') {
+      yEditIndex = Math.min(yEditIndex + 1, 6);
+      redrawYEditor(); return;
+    }
+    if (key === 'UP') {
+      yEditIndex = Math.max(yEditIndex - 1, 0);
+      redrawYEditor(); return;
+    }
+    if (key === 'DOWN') {
+      yEditIndex = Math.min(yEditIndex + 1, 6);
+      redrawYEditor(); return;
+    }
+    if (key === 'CLEAR') {
+      yEquations[yEditIndex] = '';
+      redrawYEditor(); return;
+    }
+    if (key === 'DEL') {
+      yEquations[yEditIndex] = yEquations[yEditIndex].slice(0, -1);
+      redrawYEditor(); return;
+    }
+    if (key === 'GRAPH') {
+      yEditMode = false;
+      graphMode = true;
+      redraw(); return;
+    }
+    if (key === 'MODE') {
+      yEditMode = false;
+      redraw(); return;
+    }
+    // Add chars to equation
+    const charMap = {
+      '0':'0','1':'1','2':'2','3':'3','4':'4','5':'5','6':'6','7':'7','8':'8','9':'9',
+      '.':'.', '+':'+', '-':'-', '*':'*', '/':'/', '^':'^', '(':' (', ')':')',
+      'X':'X', 'SIN':'SIN(', 'COS':'COS(', 'TAN':'TAN(', 'LOG':'LOG(', 'LN':'LN(',
+      'ASIN':'ASIN(', 'ACOS':'ACOS(', 'ATAN':'ATAN(', 'SQRT':'SQRT(',
+      'SQ':'X^2', 'NEG':'-',
+    };
+    if (charMap[key] !== undefined) {
+      yEquations[yEditIndex] += charMap[key];
+      redrawYEditor();
+    }
+    return;
+  }
+
+  // Graph mode
+  if (graphMode) {
+    if (key === 'CLEAR' || key === 'Y=' || key === 'MODE') {
+      graphMode = false;
+      if (key === 'Y=') { showYEditor(); return; }
+      redraw();
+      return;
+    }
+    if (key === 'ZOOM') {
+      // ZoomStd
+      windowSettings = { xmin: -10, xmax: 10, ymin: -10, ymax: 10, xscl: 1, yscl: 1 };
+      redraw(); return;
+    }
+    return;
+  }
+
+  // Normal mode
+  switch (key) {
+    case 'Y=':
+      showYEditor();
+      return;
+
+    case 'GRAPH':
+      graphMode = true;
+      redraw();
+      return;
+
+    case 'WINDOW':
+      // Could implement window editor - for now just show current settings
+      return;
+
+    case 'CLEAR':
+      if (inputBuffer.length > 0) {
+        inputBuffer = '';
+      } else {
+        history = [];
+      }
+      redraw();
+      return;
+
+    case 'DEL':
+      inputBuffer = inputBuffer.slice(0, -1);
+      redraw();
+      return;
+
+    case 'ENTER':
+      if (inputBuffer.length === 0) return;
+      try {
+        const result = evaluate(inputBuffer);
+        const resultStr = formatResult(result);
+        ans = result;
+        history.push({ expr: inputBuffer, result: resultStr });
+        inputBuffer = '';
+      } catch (e) {
+        history.push({ expr: inputBuffer, result: 'ERR:SYNTAX' });
+        inputBuffer = '';
+      }
+      redraw();
+      return;
+
+    case 'NEG':
+      // Negation sign (different from minus)
+      inputBuffer += '-';
+      redraw();
+      return;
+
+    case 'SIN': inputBuffer += 'SIN('; redraw(); return;
+    case 'COS': inputBuffer += 'COS('; redraw(); return;
+    case 'TAN': inputBuffer += 'TAN('; redraw(); return;
+    case 'ASIN': inputBuffer += 'ASIN('; redraw(); return;
+    case 'ACOS': inputBuffer += 'ACOS('; redraw(); return;
+    case 'ATAN': inputBuffer += 'ATAN('; redraw(); return;
+    case 'LOG': inputBuffer += 'LOG('; redraw(); return;
+    case 'LN': inputBuffer += 'LN('; redraw(); return;
+    case 'SQ': inputBuffer += '^2'; redraw(); return;
+    case 'SQRT': inputBuffer += 'SQRT('; redraw(); return;
+    case 'INV': inputBuffer += '^-1'; redraw(); return;
+    case 'X': inputBuffer += 'X'; redraw(); return;
+
+    // Digits and operators
+    case '0': case '1': case '2': case '3': case '4':
+    case '5': case '6': case '7': case '8': case '9':
+    case '.': case '+': case '-': case '*': case '/':
+    case '^': case '(': case ')': case ',':
+      inputBuffer += key;
+      redraw();
+      return;
+  }
+}
+
+// ========== KEYBOARD SUPPORT ==========
+document.addEventListener('keydown', (e) => {
+  e.preventDefault();
+  const keyMap = {
+    '0':'0','1':'1','2':'2','3':'3','4':'4','5':'5','6':'6','7':'7','8':'8','9':'9',
+    '.':'.','+':'+','-':'-','*':'*','/':'/','^':'^','(':'(', ')':')',
+    'Enter':'ENTER','Backspace':'DEL','Delete':'DEL','Escape':'CLEAR',
+    'x':'X','X':'X',
+  };
+  if (keyMap[e.key]) {
+    pressKey(keyMap[e.key]);
+  }
+});
+
+// ========== CURSOR BLINK ==========
+cursorTimer = setInterval(() => {
+  cursorVisible = !cursorVisible;
+  if (yEditMode) redrawYEditor();
+  else if (!graphMode) redraw();
+}, 500);
+
+// Initial draw
+redraw();
+</script>
+
+</body>
+</html>
